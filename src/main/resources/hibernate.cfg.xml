@@ -4,16 +4,12 @@
         "http://www.hibernate.org/dtd/hibernate-configuration-3.0.dtd">
 <hibernate-configuration>
     <session-factory>
-
         <property name="hibernate.connection.driver_class">org.postgresql.Driver</property>
         <property name="hibernate.connection.url">jdbc:postgresql://localhost:5432/user_service</property>
         <property name="hibernate.connection.username">postgres</property>
-        <property name="hibernate.connection.password">postgres</property>
-
+        <property name="hibernate.connection.password">Danya</property>
         <property name="hibernate.hbm2ddl.auto">update</property>
-
         <property name="hibernate.show_sql">true</property>
-
-        <mapping class="com.example.User"/>
+        <mapping class="User"/>
     </session-factory>
 </hibernate-configuration>

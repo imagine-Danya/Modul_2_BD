@@ -1,6 +1,5 @@
 import java.util.List;
 
-// Сервис: простые проверки перед обращением к DAO
 public class UserService {
 
     private final UserDao userDao = new UserDao();
@@ -34,7 +33,6 @@ public class UserService {
         return userDao.delete(id);
     }
 
-    // Одна общая проверка для создания и обновления
     private void check(String name, String email, int age) {
         if (name == null || name.trim().isEmpty()) {
             throw new IllegalArgumentException("Имя не может быть пустым");

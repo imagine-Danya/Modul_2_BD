@@ -1,7 +1,6 @@
 import java.util.List;
 import java.util.Scanner;
 
-// Консоль: показывает меню и печатает результаты
 public class ConsoleMenu {
 
     private final UserService userService = new UserService();
@@ -35,7 +34,6 @@ public class ConsoleMenu {
                     default -> System.out.println("Неверный выбор");
                 }
             } catch (Exception e) {
-                // Любая ошибка не роняет программу, а печатается в консоль
                 System.out.println("Ошибка: " + e.getMessage());
             }
         }
@@ -87,7 +85,6 @@ public class ConsoleMenu {
         System.out.println(userService.delete(id) ? "Удалён" : "Не найден");
     }
 
-    // Читает число, пока пользователь не введёт нормальное
     private int readInt() {
         while (true) {
             try {

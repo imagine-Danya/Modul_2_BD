@@ -6,29 +6,26 @@ import org.slf4j.LoggerFactory;
 
 import java.util.List;
 
-// DAO: все запросы к базе только здесь
+
 public class UserDao {
 
     private static final Logger log = LoggerFactory.getLogger(UserDao.class);
     private final SessionFactory factory = Hibernate.getSessionFactory();
-
-    // CREATE
     public User save(User user) {
         Transaction tx = null;
         try (Session session = factory.openSession()) {
-            tx = session.beginTransaction();   // начало транзакции
-            session.persist(user);             // вставка в таблицу
-            tx.commit();                       // подтверждение
+            tx = session.beginTransaction();
+            session.persist(user);
+            tx.commit();
             log.info("Создан пользователь id={}", user.getId());
             return user;
         } catch (Exception e) {
-            if (tx != null) tx.rollback();     // откат при ошибке
+            if (tx != null) tx.rollback();
             log.error("Ошибка сохранения", e);
             throw new RuntimeException("Не удалось сохранить: " + e.getMessage(), e);
         }
     }
 
-    // READ (один)
     public User findById(Long id) {
         Transaction tx = null;
         try (Session session = factory.openSession()) {
@@ -43,7 +40,6 @@ public class UserDao {
         }
     }
 
-    // READ (все)
     public List<User> findAll() {
         Transaction tx = null;
         try (Session session = factory.openSession()) {
@@ -59,12 +55,11 @@ public class UserDao {
         }
     }
 
-    // UPDATE
     public User update(User user) {
         Transaction tx = null;
         try (Session session = factory.openSession()) {
             tx = session.beginTransaction();
-            session.merge(user);               // обновление строки
+            session.merge(user);
             tx.commit();
             log.info("Обновлён пользователь id={}", user.getId());
             return user;
@@ -75,7 +70,6 @@ public class UserDao {
         }
     }
 
-    // DELETE
     public boolean delete(Long id) {
         Transaction tx = null;
         try (Session session = factory.openSession()) {
@@ -83,7 +77,7 @@ public class UserDao {
             User user = session.find(User.class, id);
             if (user == null) {
                 tx.commit();
-                return false;                  // некого удалять
+                return false;
             }
             session.remove(user);
             tx.commit();

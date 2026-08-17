@@ -7,7 +7,11 @@ public class Main {
 
     public static void main(String[] args) {
         log.info("Приложение user-service запущено");
-        new ConsoleMenu().start();   // Console -> Service -> DAO -> PostgreSQL
-        log.info("Приложение завершено");
+        try {
+            new ConsoleMenu().start();
+            log.info("Приложение завершено");
+        } catch (Exception e) {
+            System.err.println("Работа остановлена: " + e.getMessage());
+        }
     }
 }
