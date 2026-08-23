@@ -1,47 +1,72 @@
+import java.util.ArrayList;
 import java.util.List;
 
 public class UserService {
+    private UserDao userDao;
 
-    private final UserDao userDao = new UserDao();
-
-    public User create(String name, String email, int age) {
-        check(name, email, age);
-        return userDao.save(new User(name.trim(), email.trim().toLowerCase(), age));
+    public UserService() {
+        this.userDao = new UserDao();
     }
 
-    public User getById(Long id) {
-        return userDao.findById(id);
+    public UserService(UserDao userDao) {
+        this.userDao = userDao;
     }
 
-    public List<User> getAll() {
-        return userDao.findAll();
+    public UserResponseDTO createUser(UserCreateRequest request) {
+        if (request.getName() == null || request.getName().trim().isEmpty()) {
+            throw new IllegalArgumentException("Имя не может быть пустым");
+        }
+        if (request.getEmail() == null || !request.getEmail().contains("@")) {
+            throw new IllegalArgumentException("Некорректный email: " + request.getEmail());
+        }
+        if (request.getAge() < 0 || request.getAge() > 150) {
+            throw new IllegalArgumentException("Некорректный возраст: " + request.getAge());
+        }
+
+        User user = UserMapper.toEntity(request);
+        User saved = userDao.save(user);
+        return UserMapper.toDTO(saved);
     }
 
-    public User update(Long id, String name, String email, int age) {
+    public UserResponseDTO getUserById(Long id) {
+        User user = userDao.findById(id);
+        if (user == null) {
+            return null;
+        }
+        return UserMapper.toDTO(user);
+    }
+
+    public List<UserResponseDTO> getAllUsers() {
+        List<User> users = userDao.findAll();
+        List<UserResponseDTO> result = new ArrayList<>();
+        for (int i = 0; i < users.size(); i++) {
+            result.add(UserMapper.toDTO(users.get(i)));
+        }
+        return result;
+    }
+
+    public UserResponseDTO updateUser(Long id, UserUpdateRequest request) {
         User user = userDao.findById(id);
         if (user == null) {
             throw new IllegalArgumentException("Пользователь с id=" + id + " не найден");
         }
-        check(name, email, age);
-        user.setName(name.trim());
-        user.setEmail(email.trim().toLowerCase());
-        user.setAge(age);
-        return userDao.update(user);
-    }
 
-    public boolean delete(Long id) {
-        return userDao.delete(id);
-    }
-
-    private void check(String name, String email, int age) {
-        if (name == null || name.trim().isEmpty()) {
+        if (request.getName() == null || request.getName().trim().isEmpty()) {
             throw new IllegalArgumentException("Имя не может быть пустым");
         }
-        if (email == null || !email.contains("@")) {
-            throw new IllegalArgumentException("Некорректный email: " + email);
+        if (request.getEmail() == null || !request.getEmail().contains("@")) {
+            throw new IllegalArgumentException("Некорректный email: " + request.getEmail());
         }
-        if (age < 0 || age > 150) {
-            throw new IllegalArgumentException("Некорректный возраст: " + age);
+        if (request.getAge() < 0 || request.getAge() > 150) {
+            throw new IllegalArgumentException("Некорректный возраст: " + request.getAge());
         }
+
+        UserMapper.updateEntity(user, request);
+        User updated = userDao.update(user);
+        return UserMapper.toDTO(updated);
+    }
+
+    public boolean deleteUser(Long id) {
+        return userDao.delete(id);
     }
 }

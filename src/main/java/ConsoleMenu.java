@@ -2,14 +2,18 @@ import java.util.List;
 import java.util.Scanner;
 
 public class ConsoleMenu {
+    private UserService userService;
+    private Scanner scanner;
 
-    private final UserService userService = new UserService();
-    private final Scanner scanner = new Scanner(System.in);
+    public ConsoleMenu() {
+        this.userService = new UserService();
+        this.scanner = new Scanner(System.in);
+    }
 
     public void start() {
         while (true) {
             System.out.println();
-            System.out.println("=== МЕНЮ ===");
+            System.out.println("     МЕНЮ     ");
             System.out.println("1 - создать пользователя");
             System.out.println("2 - найти по ID");
             System.out.println("3 - показать всех");
@@ -21,17 +25,21 @@ public class ConsoleMenu {
             String choice = scanner.nextLine().trim();
 
             try {
-                switch (choice) {
-                    case "1" -> create();
-                    case "2" -> find();
-                    case "3" -> list();
-                    case "4" -> update();
-                    case "5" -> delete();
-                    case "0" -> {
-                        System.out.println("Пока!");
-                        return;
-                    }
-                    default -> System.out.println("Неверный выбор");
+                if (choice.equals("1")) {
+                    create();
+                } else if (choice.equals("2")) {
+                    find();
+                } else if (choice.equals("3")) {
+                    list();
+                } else if (choice.equals("4")) {
+                    update();
+                } else if (choice.equals("5")) {
+                    delete();
+                } else if (choice.equals("0")) {
+                    System.out.println("Пока!");
+                    return;
+                } else {
+                    System.out.println("Неверный выбор");
                 }
             } catch (Exception e) {
                 System.out.println("Ошибка: " + e.getMessage());
@@ -47,22 +55,29 @@ public class ConsoleMenu {
         System.out.print("Возраст: ");
         int age = readInt();
 
-        System.out.println("Создан: " + userService.create(name, email, age));
+        UserResponseDTO response = userService.createUser(new UserCreateRequest(name, email, age));
+        System.out.println("Создан: " + response);
     }
 
     private void find() {
         System.out.print("ID: ");
         long id = readLong();
-        User user = userService.getById(id);
-        System.out.println(user == null ? "Не найден" : user.toString());
+        UserResponseDTO user = userService.getUserById(id);
+        if (user == null) {
+            System.out.println("Не найден");
+        } else {
+            System.out.println(user.toString());
+        }
     }
 
     private void list() {
-        List<User> users = userService.getAll();
+        List<UserResponseDTO> users = userService.getAllUsers();
         if (users.isEmpty()) {
             System.out.println("Список пуст");
         } else {
-            users.forEach(System.out::println);
+            for (int i = 0; i < users.size(); i++) {
+                System.out.println(users.get(i));
+            }
         }
     }
 
@@ -76,19 +91,26 @@ public class ConsoleMenu {
         System.out.print("Новый возраст: ");
         int age = readInt();
 
-        System.out.println("Обновлён: " + userService.update(id, name, email, age));
+        UserResponseDTO response = userService.updateUser(id, new UserUpdateRequest(name, email, age));
+        System.out.println("Обновлён: " + response);
     }
 
     private void delete() {
         System.out.print("ID: ");
         long id = readLong();
-        System.out.println(userService.delete(id) ? "Удалён" : "Не найден");
+        boolean deleted = userService.deleteUser(id);
+        if (deleted) {
+            System.out.println("Удалён");
+        } else {
+            System.out.println("Не найден");
+        }
     }
 
     private int readInt() {
         while (true) {
             try {
-                return Integer.parseInt(scanner.nextLine().trim());
+                String line = scanner.nextLine().trim();
+                return Integer.parseInt(line);
             } catch (NumberFormatException e) {
                 System.out.print("Введите число: ");
             }
@@ -98,7 +120,8 @@ public class ConsoleMenu {
     private long readLong() {
         while (true) {
             try {
-                return Long.parseLong(scanner.nextLine().trim());
+                String line = scanner.nextLine().trim();
+                return Long.parseLong(line);
             } catch (NumberFormatException e) {
                 System.out.print("Введите число (ID): ");
             }
